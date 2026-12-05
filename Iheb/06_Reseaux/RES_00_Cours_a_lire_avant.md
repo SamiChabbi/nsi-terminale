@@ -270,13 +270,15 @@ Le protocole **ARP** permet de trouver l'adresse MAC qui correspond à une adres
 
 Cette partie se lit dans l'ordre :
 - **3.1** pose toutes les définitions, sans calcul ;
-- **3.2** et **3.3** expliquent comment trouver la coupure entre partie réseau et partie hôte ;
-- **3.4** donne la méthode pour chacune des trois questions qu'on pose toujours sur un réseau ;
-- **3.5** et **3.6** appliquent ces méthodes sur deux exemples complets.
+- **3.2** explique comment trouver, dans une adresse, la partie réseau et la partie hôte ;
+- **3.3** donne la méthode pour chacun des trois calculs qu'on demande toujours sur un réseau ;
+- **3.4** applique ces méthodes sur deux exemples complets.
 
-### 3.1 Les définitions
+### 3.1 Définitions
 
-**Adresse IPv4.** Chaque appareil connecté à un réseau reçoit une adresse IP. En IPv4, une adresse est formée de **4 octets**, donc de 4 × 8 = **32 bits**. On l'écrit avec les 4 octets en décimal, séparés par des points : c'est la **notation décimale pointée**. Chaque nombre est entre 0 et 255, puisque c'est un octet (voir 1.4).
+#### Adresse IPv4
+
+Chaque appareil connecté à un réseau reçoit une adresse IP. En IPv4, une adresse est formée de **4 octets**, donc de 4 × 8 = **32 bits**. On l'écrit avec les 4 octets en décimal, séparés par des points : c'est la **notation décimale pointée**. Chaque nombre est entre 0 et 255, puisque c'est un octet (voir 1.4).
 
 | | 1er octet | 2e octet | 3e octet | 4e octet |
 |---|---|---|---|---|
@@ -284,22 +286,32 @@ Cette partie se lit dans l'ordre :
 | binaire | 1100 0000 | 1010 1000 | 0000 0001 | 0010 0011 |
 | numéros des bits | 1 à 8 | 9 à 16 | 17 à 24 | 25 à 32 |
 
-**Pourquoi une adresse a deux parties.** Quand un appareil envoie des données, il doit savoir si le destinataire est dans **le même réseau local** que lui. Si oui, il les lui envoie directement. Sinon, il les envoie à la box (ou au routeur), qui les fait suivre. Pour pouvoir le savoir, chaque adresse IP contient deux informations : **le réseau** et **le numéro de l'appareil** dans ce réseau.
+#### Partie réseau et partie hôte
 
-**Partie réseau et partie hôte.** Les 32 bits de l'adresse sont donc coupés en deux morceaux :
+**Pourquoi une adresse a deux parties ?** Quand un appareil envoie des données, il doit savoir si le destinataire est dans **le même réseau local** que lui. Si oui, il les lui envoie directement. Sinon, il les envoie à la box (ou au routeur), qui les fait suivre. Pour pouvoir le savoir, chaque adresse IP contient deux informations : **le réseau** et **le numéro de l'appareil** dans ce réseau.
+
+Les 32 bits de l'adresse sont donc coupés en deux morceaux :
 - la **partie réseau** : ce sont les premiers bits. Elle est **la même pour tous les appareils** du réseau local ;
 - la **partie hôte** : ce sont les bits qui restent. Elle est **différente pour chaque appareil** du réseau. (Un appareil connecté s'appelle un **hôte**.)
 
 Deux appareils sont dans le même réseau local si et seulement si leurs adresses ont **la même partie réseau**.
 
-**Notation /n.** Pour savoir où se trouve la coupure, on écrit **/n** après l'adresse : **n est le nombre de bits de la partie réseau**. La partie hôte a donc **h = 32 − n** bits.
+#### Notation /n
+
+Pour savoir où s'arrête la partie réseau et où commence la partie hôte, on écrit **/n** après l'adresse : **n est le nombre de bits de la partie réseau**. La partie hôte a donc **h = 32 − n** bits. Dans la suite, l'endroit où s'arrête la partie réseau et où commence la partie hôte est appelé la **coupure**.
 Exemple : dans 192.168.1.35/24, la partie réseau fait 24 bits et la partie hôte fait 32 − 24 = 8 bits.
 
-**Adresse du réseau.** C'est l'adresse obtenue en mettant **tous les bits de la partie hôte à 0**. C'est la **première** adresse du réseau, et elle sert de « nom » au réseau. Elle est réservée : on ne peut pas la donner à un appareil.
+#### Adresse du réseau
 
-**Adresse de diffusion** (*broadcast*). C'est l'adresse obtenue en mettant **tous les bits de la partie hôte à 1**. C'est la **dernière** adresse du réseau. Un message envoyé à cette adresse est reçu par **tous les appareils** du réseau. Elle est réservée elle aussi.
+C'est l'adresse obtenue en mettant **tous les bits de la partie hôte à 0**. C'est la **première** adresse du réseau, et elle sert de « nom » au réseau. Elle est réservée : on ne peut pas la donner à un appareil.
 
-**Masque de sous-réseau.** C'est une autre façon d'écrire où se trouve la coupure. Au lieu d'écrire /n, on écrit un nombre de 32 bits qui contient **n bits à 1, suivis de bits à 0** : les 1 sont en face de la partie réseau, les 0 en face de la partie hôte. On l'écrit en notation décimale pointée, comme une adresse.
+#### Adresse de diffusion
+
+L'adresse de diffusion (en anglais *broadcast*) est l'adresse obtenue en mettant **tous les bits de la partie hôte à 1**. C'est la **dernière** adresse du réseau. Un message envoyé à cette adresse est reçu par **tous les appareils** du réseau. Elle est réservée elle aussi.
+
+#### Masque de sous-réseau
+
+Le masque est une autre façon d'indiquer où s'arrête la partie réseau. Au lieu d'écrire /n, on écrit un nombre de 32 bits qui contient **n bits à 1, suivis de bits à 0** : les 1 sont en face de la partie réseau, les 0 en face de la partie hôte. On l'écrit en notation décimale pointée, comme une adresse.
 Exemple : /24 donne 1111 1111 . 1111 1111 . 1111 1111 . 0000 0000, c'est-à-dire **255.255.255.0**.
 
 **Les octets d'un masque.** Un masque est fait de n bits à 1, suivis de bits à 0. Quand on le découpe en 4 octets, chaque octet est dans l'un de ces trois cas :
@@ -336,7 +348,10 @@ Le masque existe parce que les ordinateurs l'utilisent : la commande `ipconfig` 
 
 Un masque valide a toujours tous ses 1 d'abord, puis tous ses 0. Un octet de masque ne peut donc valoir qu'une des 9 valeurs du tableau : 0, 128, 192, 224, 240, 248, 252, 254 ou 255.
 
-### 3.2 Le cas simple : la coupure tombe entre deux octets
+### 3.2 Partie réseau et partie hôte d'une adresse
+
+#### Cas où n vaut 8, 16 ou 24
+
 Quand n vaut **8, 16 ou 24**, la coupure tombe exactement entre deux octets. On n'a alors pas besoin du binaire : des octets entiers sont dans la partie réseau, et des octets entiers dans la partie hôte.
 
 **Exemple : 192.168.1.35/24.** 24 bits, c'est exactement 3 octets.
@@ -345,14 +360,15 @@ Quand n vaut **8, 16 ou 24**, la coupure tombe exactement entre deux octets. On 
 
 Tous les appareils de ce réseau ont une adresse qui commence par 192.168.1. Par exemple, 192.168.1.80 est dans le même réseau, mais 192.168.2.7 n'y est pas.
 
-### 3.3 Le cas général : la coupure tombe dans un octet
+#### Autres valeurs de n
+
 Quand n n'est pas 8, 16 ou 24 (par exemple /27 ou /20), la coupure tombe **à l'intérieur d'un octet** : le début de cet octet est dans la partie réseau, et la fin est dans la partie hôte. On appelle cet octet l'**octet coupé**. C'est le **seul octet qu'il faut écrire en binaire**.
 
 La figure montre la même adresse avec quatre valeurs de n. Pour /8, /16 et /24, la coupure tombe entre deux octets. Pour /27, elle tombe au milieu du 4e octet, qu'il faut alors écrire en binaire.
 
 ![La coupure entre partie réseau et partie hôte selon n](images/coupure_selon_n.png)
 
-**Comment trouver l'octet coupé.** On utilise le tableau du 3.1 : à la fin du 1er octet, on a compté 8 bits ; à la fin du 2e, 16 ; à la fin du 3e, 24 ; à la fin du 4e, 32. On regarde entre quelles valeurs se trouve n :
+**Comment trouver l'octet coupé.** On utilise le tableau de l'adresse IPv4 (3.1) : à la fin du 1er octet, on a compté 8 bits ; à la fin du 2e, 16 ; à la fin du 3e, 24 ; à la fin du 4e, 32. On regarde entre quelles valeurs se trouve n :
 
 | n est entre… | octet coupé | octets entièrement réseau | bits réseau dans l'octet coupé |
 |---|---|---|---|
@@ -365,10 +381,11 @@ La figure montre la même adresse avec quatre valeurs de n. Pour /8, /16 et /24,
 
 **Exemple avec /20.** 20 est entre 16 et 24, donc l'octet coupé est le **3e**. Les 2 premiers octets sont entièrement dans la partie réseau. Le 3e octet a 20 − 16 = **4 bits réseau**, suivis de 4 bits hôte. Le 4e octet est entièrement dans la partie hôte.
 
-### 3.4 Les trois questions et comment y répondre
-Sur un réseau, on pose presque toujours les trois mêmes questions. Voici comment répondre à chacune.
+### 3.3 Méthodes de calcul
+Sur un réseau, on demande presque toujours les trois mêmes calculs. Voici la méthode pour chacun.
 
-**Question 1 : quelle est l'adresse du réseau ?**
+#### Adresse du réseau
+
 On garde la partie réseau et on met tous les bits hôte à **0**. Concrètement :
 - les octets entièrement réseau sont recopiés tels quels ;
 - dans l'octet coupé, on garde les bits réseau et on remplace les bits hôte par des 0 ;
@@ -376,25 +393,31 @@ On garde la partie réseau et on met tous les bits hôte à **0**. Concrètement
 
 *Ce que fait l'ordinateur :* il calcule **adresse ET masque** (voir 1.9). Le masque a des 1 en face de la partie réseau, donc ces bits sont gardés. Il a des 0 en face de la partie hôte, donc ces bits deviennent 0. C'est exactement « mettre les bits hôte à 0 ». Les deux façons de faire donnent le même résultat.
 
-**Question 2 : quelle est l'adresse de diffusion ?**
+#### Adresse de diffusion
+
 On garde la partie réseau et on met tous les bits hôte à **1**. Concrètement :
 - les octets entièrement réseau sont recopiés tels quels ;
 - dans l'octet coupé, on garde les bits réseau et on remplace les bits hôte par des 1 ;
 - les octets entièrement hôte deviennent 255 (1111 1111).
 
-**Question 3 : combien d'appareils au maximum ?**
+#### Nombre d'appareils
+
 Avec h bits hôte, on peut écrire $2^h$ numéros différents (voir 1.8). On retire les 2 adresses réservées, celle du réseau et celle de diffusion. Il reste $2^h - 2$ appareils. **Pas besoin de binaire** pour cette question : il suffit de connaître h = 32 − n.
 
-**Sur l'exemple simple du 3.2 (192.168.1.35/24) :**
+#### Application à 192.168.1.35/24
+
+C'est l'adresse vue en 3.2, où la partie hôte est le 4e octet :
 1. Adresse du réseau : le 4e octet (partie hôte) devient 0 → **192.168.1.0**.
 2. Adresse de diffusion : le 4e octet devient 255 → **192.168.1.255**.
 3. Nombre d'appareils : h = 8, donc $2^8 - 2 = 256 - 2$ = **254**.
 
-### 3.5 Exemple complet : 10.1.37.200/27
+### 3.4 Exemples corrigés
+
+#### Exemple 1 : 10.1.37.200/27
 
 **La situation.** Un ordinateur a l'adresse **10.1.37.200/27**. On veut répondre aux trois questions.
 
-**Avant tout : où est la coupure ?** (méthode du 3.3)
+**Avant tout : où est la coupure ?** (voir 3.2)
 - 27 est entre 24 et 32, donc l'octet coupé est le **4e**. Il a 27 − 24 = 3 bits réseau et 5 bits hôte (h = 32 − 27 = 5).
 - Les 3 premiers octets, **10.1.37**, sont entièrement dans la partie réseau.
 - On écrit l'octet coupé en binaire (méthode du 1.6) : 200 = 1100 1000, soit **110 | 01000** avec la coupure.
@@ -420,7 +443,7 @@ La figure résume tout l'exemple : les 3 premiers octets sont recopiés, et seul
 
 → **30 appareils**. Les adresses vont de 10.1.37.192 à 10.1.37.223 ; les appareils peuvent utiliser celles de .193 à .222.
 
-### 3.6 Exemple complet avec un masque : 172.20.150.9 et 255.255.240.0
+#### Exemple 2 : 172.20.150.9, masque 255.255.240.0
 
 **La situation.** Sur un ordinateur, la commande `ipconfig` affiche l'adresse **172.20.150.9** et le masque **255.255.240.0**. Comme on part d'un masque, il y a une question de plus au début.
 
@@ -430,7 +453,7 @@ La figure résume tout l'exemple : les 3 premiers octets sont recopiés, et seul
 
 → L'adresse s'écrit **172.20.150.9/20**.
 
-**Avant tout : où est la coupure ?** (méthode du 3.3)
+**Avant tout : où est la coupure ?** (voir 3.2)
 - 20 est entre 16 et 24, donc l'octet coupé est le **3e**. Il a 20 − 16 = 4 bits réseau et 4 bits hôte (h = 32 − 20 = 12 au total).
 - Les 2 premiers octets, **172.20**, sont entièrement dans la partie réseau. Le 4e octet est entièrement dans la partie hôte.
 - On écrit l'octet coupé en binaire : 150 = 1001 0110, soit **1001 | 0110** avec la coupure.
@@ -466,8 +489,8 @@ On retrouve bien 172.20.144.0.
 
 ```python
 # Vérification avec Python : & fait le ET logique bit à bit
-print(150 & 240)    # exemple 3.6 : octet coupé de l'adresse du réseau
-print(200 & 224)    # exemple 3.5 : le masque de /27 est 255.255.255.224
+print(150 & 240)    # exemple 2 : octet coupé de l'adresse du réseau
+print(200 & 224)    # exemple 1 : le masque de /27 est 255.255.255.224
 ```
 
 Ce que Python affiche :
