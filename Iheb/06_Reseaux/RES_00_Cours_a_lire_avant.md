@@ -276,7 +276,9 @@ Cette partie se lit dans l'ordre :
 
 ### 3.1 Définitions
 
-#### Adresse IPv4
+Cette section donne, l'une après l'autre, les **6 définitions** à connaître. Pour les illustrer, on utilise le **cas simple** de l'adresse 192.168.1.35/24, où la partie réseau est formée d'octets entiers. Le cas général est expliqué ensuite, en 3.2.
+
+#### Définition 1 : adresse IPv4
 
 Chaque appareil connecté à un réseau reçoit une adresse IP. En IPv4, une adresse est formée de **4 octets**, donc de 4 × 8 = **32 bits**. On l'écrit avec les 4 octets en décimal, séparés par des points : c'est la **notation décimale pointée**. Chaque nombre est entre 0 et 255, puisque c'est un octet (voir 1.4).
 
@@ -286,7 +288,7 @@ Chaque appareil connecté à un réseau reçoit une adresse IP. En IPv4, une adr
 | binaire | 1100 0000 | 1010 1000 | 0000 0001 | 0010 0011 |
 | numéros des bits | 1 à 8 | 9 à 16 | 17 à 24 | 25 à 32 |
 
-#### Partie réseau et partie hôte
+#### Définition 2 : partie réseau et partie hôte
 
 **Pourquoi une adresse a deux parties ?** Quand un appareil envoie des données, il doit savoir si le destinataire est dans **le même réseau local** que lui. Si oui, il les lui envoie directement. Sinon, il les envoie à la box (ou au routeur), qui les fait suivre. Pour pouvoir le savoir, chaque adresse IP contient deux informations : **le réseau** et **le numéro de l'appareil** dans ce réseau.
 
@@ -296,23 +298,38 @@ Les 32 bits de l'adresse sont donc coupés en deux morceaux :
 
 Deux appareils sont dans le même réseau local si et seulement si leurs adresses ont **la même partie réseau**.
 
-#### Notation /n
+#### Définition 3 : notation /n
 
 Pour savoir où s'arrête la partie réseau et où commence la partie hôte, on écrit **/n** après l'adresse : **n est le nombre de bits de la partie réseau**. La partie hôte a donc **h = 32 − n** bits. Dans la suite, l'endroit où s'arrête la partie réseau et où commence la partie hôte est appelé la **coupure**.
 Exemple : dans 192.168.1.35/24, la partie réseau fait 24 bits et la partie hôte fait 32 − 24 = 8 bits.
 
-#### Adresse du réseau
+![Notation /24 : 24 bits de partie réseau, 8 bits de partie hôte](images/notation_n_24.png)
+
+#### Définition 4 : adresse du réseau
 
 C'est l'adresse obtenue en mettant **tous les bits de la partie hôte à 0**. C'est la **première** adresse du réseau, et elle sert de « nom » au réseau. Elle est réservée : on ne peut pas la donner à un appareil.
 
-#### Adresse de diffusion
+Exemple dans le cas simple 192.168.1.35/24 : la partie hôte est le dernier octet, 35 = 0010 0011. On met ses 8 bits à 0, et l'adresse du réseau est **192.168.1.0**.
+
+![Adresse du réseau de 192.168.1.35/24](images/adresse_reseau_24.png)
+
+#### Définition 5 : adresse de diffusion
 
 L'adresse de diffusion (en anglais *broadcast*) est l'adresse obtenue en mettant **tous les bits de la partie hôte à 1**. C'est la **dernière** adresse du réseau. Un message envoyé à cette adresse est reçu par **tous les appareils** du réseau. Elle est réservée elle aussi.
 
-#### Masque de sous-réseau
+Exemple dans le cas simple 192.168.1.35/24 : on met les 8 bits du dernier octet à 1, ce qui donne 1111 1111 = 255. L'adresse de diffusion est **192.168.1.255**.
 
-Le masque est une autre façon d'indiquer où s'arrête la partie réseau. Au lieu d'écrire /n, on écrit un nombre de 32 bits qui contient **n bits à 1, suivis de bits à 0** : les 1 sont en face de la partie réseau, les 0 en face de la partie hôte. On l'écrit en notation décimale pointée, comme une adresse.
-Exemple : /24 donne 1111 1111 . 1111 1111 . 1111 1111 . 0000 0000, c'est-à-dire **255.255.255.0**.
+![Adresse de diffusion de 192.168.1.35/24](images/adresse_diffusion_24.png)
+
+#### Définition 6 : masque de sous-réseau
+
+Le masque de sous-réseau est une autre façon d'indiquer où s'arrête la partie réseau. Il s'écrit comme une adresse IP, en notation décimale pointée. Exemple : **255.255.255.0**.
+
+Pour comprendre comment il indique la partie réseau, il faut l'écrire en binaire : 255.255.255.0 donne 1111 1111 . 1111 1111 . 1111 1111 . 0000 0000. On obtient 24 bits à 1, suivis de 8 bits à 0. Les 1 sont en face de la partie réseau, et les 0 en face de la partie hôte. Ce masque correspond donc à **/24**.
+
+De façon générale, le masque de /n est formé de **n bits à 1, suivis de bits à 0**.
+
+![Le masque de /24 en binaire](images/masque_24.png)
 
 **Les octets d'un masque.** Un masque est fait de n bits à 1, suivis de bits à 0. Quand on le découpe en 4 octets, chaque octet est dans l'un de ces trois cas :
 - **l'octet est entièrement dans la zone des 1** : il vaut 1111 1111 = **255** ;
