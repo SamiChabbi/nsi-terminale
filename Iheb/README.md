@@ -1,4 +1,4 @@
-# NSI Terminale — POO, « diviser pour régner », files, bases de données et traitement de données en tables : cours et exercices résolus
+# NSI Terminale — POO, « diviser pour régner », files, bases de données, traitement de données en tables et réseaux : cours et exercices résolus
 
 Notebooks Jupyter : chaque question est résolue, testée et accompagnée d'une **explication pédagogique**, avec les erreurs fréquentes à éviter.
 
@@ -50,6 +50,9 @@ Pour chaque question, trois blocs toujours séparés : **📝 ÉNONCÉ** (recopi
 ├── extrait_stations.csv                           extrait de 6 stations, utilisé par le cours
 ├── CARB_00_Cours_a_lire_avant.ipynb               lire un CSV, filtrer, trier, moyenne (programme de Première)
 └── CARB_Activite_Prix_du_carburant.ipynb          SP95 le moins cher, gazole moyen par département
+06_Reseaux/
+├── Architecture_des_reseaux_Cours_et_Exercices.pdf   sujet
+└── RES_Correction_Architecture_des_reseaux.ipynb     adresses MAC et IPv4, masque, tables de routage, NAT
 ```
 
 ## Utilisation
@@ -62,3 +65,4 @@ Pour chaque question, trois blocs toujours séparés : **📝 ÉNONCÉ** (recopi
 - Bases de données : comme en classe, les requêtes SQL sont à taper dans la **console H2**. Chaque requête des notebooks a été exécutée dans H2 et le résultat de H2 est recopié sous la requête : les notebooks ne contiennent pas de code à exécuter, sauf le script Python de l'exercice 1 (b). Les libertés prises par rapport au sujet sont signalées par « ⚠️ Liberté prise ». Pour l'exercice 2, créer dans H2 les index indiqués à la question 1, sinon les jointures sont très lentes.
 - Bases de données : `countries.csv` (exercice 1) a été reconstitué à partir des données de l'exercice 2, et `velib.sql` (exercice 3) à partir des données ouvertes Vélib' Métropole (instantané du 14 novembre 2026), car ces fichiers ne sont pas disponibles en ligne. La question 5 de l'exercice 2 et l'exercice 8 (IMDb) attendent la publication de leurs données.
 - Prix du carburant : garder les deux fichiers CSV dans le même dossier que les notebooks. Les résultats correspondent au fichier téléchargé le 2 décembre 2026 (flux instantané : une autre version du fichier donnera d'autres nombres). Le fichier contient des valeurs avec un `;` entre guillemets : un simple `split(";")` décale les colonnes, la correction utilise un découpage qui respecte les guillemets.
+- Réseaux : les exercices se font surtout à la main (binaire, masques, tables de routage). Les quelques cellules Python servent seulement à vérifier les calculs.
