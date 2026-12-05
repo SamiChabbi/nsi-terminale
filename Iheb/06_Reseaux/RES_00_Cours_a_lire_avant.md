@@ -134,24 +134,7 @@ Vérification : 128 + 32 + 8 + 4 = 172. ✔
 
 200 s'écrit **1100 1000**. Vérification : 128 + 64 + 8 = 200. ✔
 
-### 1.7 Des valeurs qui reviennent tout le temps
-Dans le chapitre, on rencontre souvent des octets qui commencent par des 1 puis finissent par des 0. On les obtient en ajoutant les poids un par un en partant de la gauche :
-
-| octet | calcul | décimal |
-|---|---|---|
-| 0000 0000 | | 0 |
-| 1000 0000 | 128 | 128 |
-| 1100 0000 | 128 + 64 | 192 |
-| 1110 0000 | 192 + 32 | 224 |
-| 1111 0000 | 224 + 16 | 240 |
-| 1111 1000 | 240 + 8 | 248 |
-| 1111 1100 | 248 + 4 | 252 |
-| 1111 1110 | 252 + 2 | 254 |
-| 1111 1111 | 254 + 1 | 255 |
-
-Ces valeurs serviront pour les **masques** (partie 3). Inutile de les apprendre par cœur : il suffit de savoir les retrouver avec ce tableau.
-
-### 1.8 Vérifier avec Python
+### 1.7 Vérifier avec Python
 Python sait faire ces conversions, ce qui permet de vérifier un calcul fait à la main :
 - `bin(172)` écrit 172 en binaire. Le résultat commence par `0b`, qui veut juste dire « ceci est du binaire » ;
 - `int("10101100", 2)` fait l'inverse : il lit la chaîne comme un nombre écrit en base 2.
@@ -172,7 +155,7 @@ Ce que Python affiche :
 101
 ```
 
-### 1.9 Combien de valeurs avec n bits ?
+### 1.8 Combien de valeurs avec n bits ?
 - Avec **1 bit**, on peut écrire 2 valeurs : 0 et 1.
 - Avec **2 bits**, on peut écrire 4 valeurs : 00, 01, 10, 11.
 - Avec **3 bits**, on peut écrire 8 valeurs : 000, 001, 010, 011, 100, 101, 110, 111.
@@ -188,7 +171,7 @@ On retrouve le cas de l'octet : avec 8 bits, il y a $2^8 = 256$ valeurs, de 0 à
 
 C'est **la règle la plus utilisée du chapitre**. Par exemple, s'il reste 5 bits pour numéroter les appareils d'un réseau, on peut écrire $2^5 = 32$ numéros différents.
 
-### 1.10 Le ET logique
+### 1.9 Le ET logique
 Le **ET logique** compare deux bits et donne :
 - **1** si les deux bits valent 1 ;
 - **0** dans tous les autres cas.
@@ -236,14 +219,14 @@ Ce que Python affiche :
 160
 ```
 
-### 1.11 L'hexadécimal (pour lire une adresse MAC)
+### 1.10 L'hexadécimal (pour lire une adresse MAC)
 L'**hexadécimal** est la base 16 : il utilise 16 chiffres, de 0 à 9 puis A, B, C, D, E et F (A = 10, B = 11, …, F = 15).
 - Un chiffre hexadécimal correspond à **4 bits**, car $2^4 = 16$. Par exemple, F = 1111 et 3 = 0011.
 - Un octet (8 bits) s'écrit donc avec **2 chiffres hexadécimaux**. Par exemple, `3C` = 0011 1100 = 60.
 
 On s'en sert seulement pour lire les adresses MAC (partie 2), qui s'écrivent comme `3C:52:82:1A:F0:07`. Il y a 6 groupes de 2 chiffres hexadécimaux, donc 6 octets.
 
-### 1.12 Bits, octets et vitesses
+### 1.11 Bits, octets et vitesses
 - Le symbole **b** veut dire bit, et le symbole **o** veut dire octet. On a **1 o = 8 b**.
   En anglais, octet se dit *byte* et s'écrit B : attention à ne pas confondre b et B.
 - Les préfixes : **k** (kilo) = 1000, **M** (méga) = 1 000 000 = $10^6$, **G** (giga) = 1 000 000 000 = $10^9$.
@@ -272,7 +255,7 @@ On s'en sert seulement pour lire les adresses MAC (partie 2), qui s'écrivent co
 - Une **interface réseau** est le point de connexion d'un appareil : une prise RJ45, une puce Wi-Fi… Un routeur a plusieurs interfaces, une par réseau auquel il est relié.
 
 Chaque interface a deux adresses :
-- une **adresse MAC**, sur **6 octets**, donnée à la fabrication. Exemple : `3C:52:82:1A:F0:07`, écrite en hexadécimal (voir 1.11). Elle sert à l'intérieur du réseau local ;
+- une **adresse MAC**, sur **6 octets**, donnée à la fabrication. Exemple : `3C:52:82:1A:F0:07`, écrite en hexadécimal (voir 1.10). Elle sert à l'intérieur du réseau local ;
 - une **adresse IP**, donnée par le réseau (souvent automatiquement, par le protocole **DHCP**). Elle sert à trouver l'appareil d'un réseau à l'autre.
 
 Le protocole **ARP** permet de trouver l'adresse MAC qui correspond à une adresse IP dans le réseau local. C'est comme demander à tout le réseau : « qui a l'adresse 192.168.1.20 ? Donne-moi ton adresse MAC ».
@@ -319,11 +302,39 @@ Exemple : dans 192.168.1.35/24, la partie réseau fait 24 bits et la partie hôt
 **Masque de sous-réseau.** C'est une autre façon d'écrire où se trouve la coupure. Au lieu d'écrire /n, on écrit un nombre de 32 bits qui contient **n bits à 1, suivis de bits à 0** : les 1 sont en face de la partie réseau, les 0 en face de la partie hôte. On l'écrit en notation décimale pointée, comme une adresse.
 Exemple : /24 donne 1111 1111 . 1111 1111 . 1111 1111 . 0000 0000, c'est-à-dire **255.255.255.0**.
 
-Le masque existe parce que les ordinateurs l'utilisent : la commande `ipconfig` (Windows) ou `ip addr` (Linux) affiche souvent le masque plutôt que /n. Il faut donc savoir passer de l'un à l'autre :
-- **de /n au masque** : on écrit n bits à 1, puis des 0, et on convertit chaque octet. Un octet plein de 1 vaut 255, et pour l'octet partiellement rempli on utilise le tableau du 1.7. Exemple : /27 = 24 bits à 1 + 1110 0000, donc 255.255.255.**224** ;
-- **du masque à /n** : on compte les bits à 1. Chaque 255 compte 8, et on lit les autres octets dans le tableau du 1.7. Exemple : 255.255.240.0 donne 8 + 8 + 4 (240 = 1111 0000) = **/20**.
+**Les octets d'un masque.** Un masque est fait de n bits à 1, suivis de bits à 0. Quand on le découpe en 4 octets, chaque octet est dans l'un de ces trois cas :
+- **l'octet est entièrement dans la zone des 1** : il vaut 1111 1111 = **255** ;
+- **l'octet est entièrement dans la zone des 0** : il vaut 0000 0000 = **0** ;
+- **l'octet est celui où les 1 s'arrêtent** : il commence par quelques 1, puis il n'y a que des 0. Par exemple, pour /20, le 3e octet est 1111 0000.
 
-Un masque valide a toujours tous ses 1 d'abord, puis tous ses 0. Un octet de masque ne peut donc valoir que 0, 128, 192, 224, 240, 248, 252, 254 ou 255.
+Exemple avec /20, octet par octet :
+
+| | 1er octet | 2e octet | 3e octet | 4e octet |
+|---|---|---|---|---|
+| bits | 1111 1111 | 1111 1111 | 1111 0000 | 0000 0000 |
+| décimal | 255 | 255 | 240 | 0 |
+
+Pour trouver la valeur de l'octet où les 1 s'arrêtent, on additionne les poids des positions qui valent 1. Ce sont toujours les premières positions à gauche : 128, puis 64, puis 32… Voici toutes les possibilités, selon le nombre de 1 dans l'octet (de 0 à 8) :
+
+| nombre de 1 | octet | calcul | décimal |
+|---|---|---|---|
+| 0 | 0000 0000 | | 0 |
+| 1 | 1000 0000 | 128 | 128 |
+| 2 | 1100 0000 | 128 + 64 | 192 |
+| 3 | 1110 0000 | 128 + 64 + 32 | 224 |
+| 4 | 1111 0000 | 128 + 64 + 32 + 16 | 240 |
+| 5 | 1111 1000 | 240 + 8 | 248 |
+| 6 | 1111 1100 | 248 + 4 | 252 |
+| 7 | 1111 1110 | 252 + 2 | 254 |
+| 8 | 1111 1111 | 254 + 1 | 255 |
+
+Un octet de masque ne peut donc prendre que ces 9 valeurs. Inutile d'apprendre ce tableau par cœur : il suffit de savoir le reconstruire.
+
+Le masque existe parce que les ordinateurs l'utilisent : la commande `ipconfig` (Windows) ou `ip addr` (Linux) affiche souvent le masque plutôt que /n. Il faut donc savoir passer de l'un à l'autre :
+- **de /n au masque** : on écrit n bits à 1, puis des 0, et on convertit chaque octet. Un octet plein de 1 vaut 255, et pour l'octet partiellement rempli on utilise le tableau ci-dessus. Exemple : /27 = 24 bits à 1 + 1110 0000, donc 255.255.255.**224** ;
+- **du masque à /n** : on compte les bits à 1. Chaque 255 compte 8, et on lit les autres octets dans le tableau ci-dessus. Exemple : 255.255.240.0 donne 8 + 8 + 4 (240 = 1111 0000) = **/20**.
+
+Un masque valide a toujours tous ses 1 d'abord, puis tous ses 0. Un octet de masque ne peut donc valoir qu'une des 9 valeurs du tableau : 0, 128, 192, 224, 240, 248, 252, 254 ou 255.
 
 ### 3.2 Le cas simple : la coupure tombe entre deux octets
 Quand n vaut **8, 16 ou 24**, la coupure tombe exactement entre deux octets. On n'a alors pas besoin du binaire : des octets entiers sont dans la partie réseau, et des octets entiers dans la partie hôte.
@@ -363,7 +374,7 @@ On garde la partie réseau et on met tous les bits hôte à **0**. Concrètement
 - dans l'octet coupé, on garde les bits réseau et on remplace les bits hôte par des 0 ;
 - les octets entièrement hôte deviennent 0.
 
-*Ce que fait l'ordinateur :* il calcule **adresse ET masque** (voir 1.10). Le masque a des 1 en face de la partie réseau, donc ces bits sont gardés. Il a des 0 en face de la partie hôte, donc ces bits deviennent 0. C'est exactement « mettre les bits hôte à 0 ». Les deux façons de faire donnent le même résultat.
+*Ce que fait l'ordinateur :* il calcule **adresse ET masque** (voir 1.9). Le masque a des 1 en face de la partie réseau, donc ces bits sont gardés. Il a des 0 en face de la partie hôte, donc ces bits deviennent 0. C'est exactement « mettre les bits hôte à 0 ». Les deux façons de faire donnent le même résultat.
 
 **Question 2 : quelle est l'adresse de diffusion ?**
 On garde la partie réseau et on met tous les bits hôte à **1**. Concrètement :
@@ -372,7 +383,7 @@ On garde la partie réseau et on met tous les bits hôte à **1**. Concrètement
 - les octets entièrement hôte deviennent 255 (1111 1111).
 
 **Question 3 : combien d'appareils au maximum ?**
-Avec h bits hôte, on peut écrire $2^h$ numéros différents (voir 1.9). On retire les 2 adresses réservées, celle du réseau et celle de diffusion. Il reste $2^h - 2$ appareils. **Pas besoin de binaire** pour cette question : il suffit de connaître h = 32 − n.
+Avec h bits hôte, on peut écrire $2^h$ numéros différents (voir 1.8). On retire les 2 adresses réservées, celle du réseau et celle de diffusion. Il reste $2^h - 2$ appareils. **Pas besoin de binaire** pour cette question : il suffit de connaître h = 32 − n.
 
 **Sur l'exemple simple du 3.2 (192.168.1.35/24) :**
 1. Adresse du réseau : le 4e octet (partie hôte) devient 0 → **192.168.1.0**.
