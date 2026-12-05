@@ -51,7 +51,9 @@ Pour chaque question, trois blocs toujours séparés : **📝 ÉNONCÉ** (recopi
 ├── CARB_00_Cours_a_lire_avant.ipynb               lire un CSV, filtrer, trier, moyenne (programme de Première)
 └── CARB_Activite_Prix_du_carburant.ipynb          SP95 le moins cher, gazole moyen par département
 06_Reseaux/
-├── RES_00_Cours_a_lire_avant.ipynb                  tout le thème : binaire, IPv4, masque, routage, RIP, OSPF, couches
+├── RES_00_Cours_a_lire_avant.pdf                    cours à télécharger : binaire, IPv4, masque, routage, RIP, OSPF, couches
+├── RES_00_Cours_a_lire_avant.md                     le même cours, lisible directement sur GitHub
+├── images/                                          figures du cours
 ├── webserver.py                                     mini serveur web distribué avec le cours (client/serveur, HTTP)
 ├── Architecture_des_reseaux_Cours_et_Exercices.pdf   sujet
 ├── RES_Correction_Architecture_des_reseaux.ipynb     adresses MAC et IPv4, masque, tables de routage, NAT
