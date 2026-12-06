@@ -1,11 +1,11 @@
-# Réseaux — Cours à lire avant la séance
+# Réseaux — Cours
 
 Ce cours couvre tout le thème « réseaux » : l'adressage IP et le routage, avec les protocoles RIP et OSPF. Il reprend le programme officiel et les deux cours du prof (`tnsi-reseaux.pdf` et `tnsi-routage.pdf`).
 
-**Comment le lire :**
+**Comment l'utiliser :**
 - chaque partie donne l'essentiel, puis **un exemple corrigé** ;
-- les exemples sont **différents des exercices** du prof : les exercices, on les fera ensemble ;
-- chaque partie se termine par un encadré **📌 À retenir**. Si tu n'as pas le temps de tout lire, lis au moins ces encadrés.
+- les exemples sont **différents des exercices** du prof ;
+- chaque partie se termine par un encadré **📌 À retenir**.
 
 **Plan :**
 1. Les bases : le binaire (en partant de zéro)
@@ -786,50 +786,62 @@ Si un réseau tombe en panne, deux routeurs peuvent croire chacun que **l'autre*
 ## 7. Le protocole OSPF
 
 ### Le principe
-- Chaque routeur connaît **toute la carte** de sa zone : tous les routeurs, toutes les liaisons et leurs coûts.
-- Les routeurs ne s'envoient que les **changements** (une liaison coupée, un coût modifié), et ils les retransmettent immédiatement. OSPF réagit donc vite.
-- Chaque routeur calcule lui-même les meilleures routes avec l'**algorithme de Dijkstra**. On voit le réseau comme un **graphe** : les routeurs sont les sommets, les liaisons sont les arêtes, et chaque arête porte un nombre, son coût. Dijkstra cherche le chemin dont la somme des coûts est la plus petite.
+- Chaque routeur connaît **toute la carte** de sa zone : tous les routeurs, toutes les liaisons et leurs coûts. Cette carte s'appelle la **LSDB** (*Link State DataBase*).
+- Pour construire cette carte, chaque routeur annonce ses liaisons et leurs coûts. Ces annonces s'appellent des **LSA** (*Link-State Advertisements*). Ensuite, les routeurs ne s'envoient que les **changements** (une liaison coupée, un coût modifié), et ils les retransmettent immédiatement. OSPF réagit donc vite.
+- À partir de la LSDB, chaque routeur calcule lui-même les meilleures routes avec l'**algorithme de Dijkstra**, et en déduit sa **table de routage**. C'est cette table qu'il lit pour acheminer les paquets, comme dans la partie 5. Pour ce calcul, on voit le réseau comme un **graphe** : les routeurs sont les sommets, les liaisons sont les arêtes, et chaque arête porte un nombre, son coût.
 - La métrique est le **coût**, et on cherche la route dont la **somme des coûts** est la plus petite.
 
 ### Le coût d'une liaison
-Le coût est **inversement proportionnel** à la bande passante BP (en bits/s) :
+
+Le coût est **inversement proportionnel** à la bande passante BP (en bits/s) : plus la liaison est rapide, plus son coût est petit. On le calcule en comparant la liaison à une **bande passante de référence**, souvent 100 Mb/s, c'est-à-dire $10^8$ b/s (c'est le choix du fabricant de routeurs Cisco) :
 
 **coût = $10^8$ / BP**
 
-Plus la liaison est rapide, plus son coût est petit. Exemples :
-- 100 Mb/s = $10^8$ b/s → coût 1 ;
-- 1 Gb/s = $10^9$ b/s → coût 0,1 ;
-- 10 Mb/s = $10^7$ b/s → coût 10.
+Le $10^8$ est donc toujours le même : c'est la référence. Seule la BP change d'une liaison à l'autre. Exemples :
+- 100 Mb/s = $10^8$ b/s → coût 1 : la liaison est aussi rapide que la référence ;
+- 1 Gb/s = $10^9$ b/s → coût 0,1 : elle est 10 fois plus rapide, donc 10 fois moins chère ;
+- 10 Mb/s = $10^7$ b/s → coût 10 : elle est 10 fois plus lente, donc 10 fois plus chère.
+
+Avec une autre référence, tous les coûts seraient multipliés par le même nombre, et les meilleures routes resteraient les mêmes. L'énoncé donne toujours la formule à utiliser.
 
 ### Exemple corrigé
-Un réseau de 5 routeurs, décrit par la liste de ses liaisons. Pour s'entraîner, on peut dessiner le graphe à partir de ce tableau.
 
-| Liaison | Bande passante | Coût |
+Un réseau de 5 routeurs. Sur chaque liaison sont indiqués sa bande passante et son coût. Chaque routeur Rx est aussi relié à son propre réseau local Lx.
+
+![Graphe du réseau : bandes passantes et coûts des liaisons](images/ospf_graphe.png)
+
+**Meilleure route de R1 à R5.** Voici plusieurs chemins possibles et leur coût total (la somme des coûts de leurs liaisons) :
+
+| Chemin | Calcul | Coût total |
 |---|---|---|
-| R1–R2 | 1 Gb/s | 0,1 |
-| R1–R3 | 100 Mb/s | 1 |
-| R2–R3 | 10 Gb/s | 0,01 |
-| R2–R4 | 100 Mb/s | 1 |
-| R3–R4 | 1 Gb/s | 0,1 |
-| R3–R5 | 10 Mb/s | 10 |
-| R4–R5 | 10 Gb/s | 0,01 |
+| R1 → R3 → R5 | 1 + 10 | 11 |
+| R1 → R2 → R3 → R5 | 0,1 + 0,01 + 10 | 10,11 |
+| R1 → R3 → R4 → R5 | 1 + 0,1 + 0,01 | 1,11 |
+| R1 → R2 → R4 → R5 | 0,1 + 1 + 0,01 | 1,11 |
+| R1 → R2 → R3 → R4 → R5 | 0,1 + 0,01 + 0,1 + 0,01 | **0,22** |
 
-**Meilleure route de R1 à R5 avec Dijkstra.** À chaque étape, on **fixe** le routeur non fixé le plus proche, puis on regarde si passer par lui fait baisser le coût de ses voisins.
+La meilleure route est **R1 → R2 → R3 → R4 → R5**, de coût **0,22**. Elle traverse le plus de routeurs, mais toutes ses liaisons sont rapides.
 
-| Étape | Routeur fixé | Coût | Atteint par | Mises à jour des voisins |
-|---|---|---|---|---|
-| 1 | R1 | 0 | — | R2 : 0,1 ; R3 : 1 |
-| 2 | R2 | 0,1 | R1 | R3 : 0,1 + 0,01 = 0,11 (mieux que 1) ; R4 : 0,1 + 1 = 1,1 |
-| 3 | R3 | 0,11 | R2 | R4 : 0,11 + 0,1 = 0,21 (mieux que 1,1) ; R5 : 0,11 + 10 = 10,11 |
-| 4 | R4 | 0,21 | R3 | R5 : 0,21 + 0,01 = 0,22 (mieux que 10,11) |
-| 5 | R5 | 0,22 | R4 | — |
+**Comparaison avec RIP :** RIP choisirait R1 → R3 → R5, qui traverse le moins de routeurs. Cette route coûte pourtant 11, car elle passe par une liaison à 10 Mb/s : elle est 50 fois plus « chère ».
 
-On remonte les « atteint par » depuis R5 : R5 ← R4 ← R3 ← R2 ← R1.
-La meilleure route est **R1 → R2 → R3 → R4 → R5**, de coût **0,22**.
+Dans un vrai routeur, ce calcul est fait par l'**algorithme de Dijkstra**, qui trouve le chemin de coût minimal sans avoir à écrire tous les chemins.
 
-**Comparaison avec RIP :** RIP choisirait R1 → R3 → R5 (2 sauts seulement). Cette route coûte pourtant 1 + 10 = 11, car elle passe par une liaison à 10 Mb/s : elle est 50 fois plus « chère ».
+**Table de routage OSPF de R3.** Pour chaque réseau Lx, on prend le chemin de coût minimal de R3 jusqu'à Rx :
+- la **passerelle** est le premier routeur après R3 sur ce chemin ;
+- le **coût** est la somme des coûts des liaisons du chemin.
 
-Dans la table de routage de R1, la passerelle vers R5 est **R2**, le premier routeur du chemin. Ensuite, R2 fait son propre calcul.
+| Dest. | Chemin | Passerelle | Coût |
+|---|---|---|---|
+| L1 | R3 → R2 → R1 | R2 | 0,01 + 0,1 = 0,11 |
+| L2 | R3 → R2 | R2 | 0,01 |
+| L3 | — | direct | 0 |
+| L4 | R3 → R4 | R4 | 0,1 |
+| L5 | R3 → R4 → R5 | R4 | 0,1 + 0,01 = 0,11 |
+
+- Pour L1, R3 n'utilise pas sa liaison directe avec R1 (coût 1) : le détour par R2 coûte 0,11.
+- Pour L5, R3 n'utilise pas sa liaison directe avec R5 (coût 10, à 10 Mb/s) : le détour par R4 coûte 0,11.
+
+⚠️ **Attention à la convention** : le cours du prof ne dit pas combien coûte la liaison entre un routeur et son propre réseau local. Ici, on la compte **0** : le coût vers Lx est le coût du chemin jusqu'à Rx. Si un énoncé donne un coût pour cette liaison, il faut l'ajouter.
 
 ### Les zones
 Pour un très grand réseau, on le découpe en **zones** (*areas*), reliées à une zone centrale. Chaque routeur ne connaît que la carte de sa zone.
