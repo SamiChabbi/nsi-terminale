@@ -1,10 +1,10 @@
 # Réseaux — Cours à lire avant la séance
 
-Ce cours couvre tout le thème « réseaux » : l'adressage IP et le routage, avec les protocoles RIP et OSPF. Il reprend le programme officiel et les deux cours de la prof (`tnsi-reseaux.pdf` et `tnsi-routage.pdf`).
+Ce cours couvre tout le thème « réseaux » : l'adressage IP et le routage, avec les protocoles RIP et OSPF. Il reprend le programme officiel et les deux cours du prof (`tnsi-reseaux.pdf` et `tnsi-routage.pdf`).
 
 **Comment le lire :**
 - chaque partie donne l'essentiel, puis **un exemple corrigé** ;
-- les exemples sont **différents des exercices** de la prof : les exercices, on les fera ensemble ;
+- les exemples sont **différents des exercices** du prof : les exercices, on les fera ensemble ;
 - chaque partie se termine par un encadré **📌 À retenir**. Si tu n'as pas le temps de tout lire, lis au moins ces encadrés.
 
 **Plan :**
@@ -371,11 +371,13 @@ Un masque valide a toujours tous ses 1 d'abord, puis tous ses 0. Un octet de mas
 
 Quand n vaut **8, 16 ou 24**, la coupure tombe exactement entre deux octets. On n'a alors pas besoin du binaire : des octets entiers sont dans la partie réseau, et des octets entiers dans la partie hôte.
 
-**Exemple : 192.168.1.35/24.** 24 bits, c'est exactement 3 octets.
-- Partie réseau : les 3 premiers octets, **192.168.1**.
-- Partie hôte : le 4e octet, **35**. Il fait 8 bits, donc h = 8.
+<img src="images/cas_8.png" alt="192.168.1.35/8" width="60%">
 
-Tous les appareils de ce réseau ont une adresse qui commence par 192.168.1. Par exemple, 192.168.1.80 est dans le même réseau, mais 192.168.2.7 n'y est pas.
+<img src="images/cas_16.png" alt="192.168.1.35/16" width="60%">
+
+<img src="images/cas_24.png" alt="192.168.1.35/24" width="60%">
+
+Avec /24, tous les appareils du réseau ont une adresse qui commence par 192.168.1. Par exemple, 192.168.1.80 est dans le même réseau, mais 192.168.2.7 n'y est pas.
 
 #### Autres valeurs de n
 
@@ -399,130 +401,181 @@ La figure montre la même adresse avec quatre valeurs de n. Pour /8, /16 et /24,
 **Exemple avec /20.** 20 est entre 16 et 24, donc l'octet coupé est le **3e**. Les 2 premiers octets sont entièrement dans la partie réseau. Le 3e octet a 20 − 16 = **4 bits réseau**, suivis de 4 bits hôte. Le 4e octet est entièrement dans la partie hôte.
 
 ### 3.3 Méthodes de calcul
-Sur un réseau, on demande presque toujours les trois mêmes calculs. Voici la méthode pour chacun.
+Sur un réseau, on demande presque toujours trois calculs :
+1. l'adresse du réseau ;
+2. l'adresse de diffusion ;
+3. le nombre maximal d'appareils.
+
+Pour les deux premiers, on travaille avec **le masque** : il indique, bit par bit, quelle partie de l'adresse est la partie réseau (ses 1) et quelle partie est la partie hôte (ses 0).
+
+#### Étape commune : écrire le masque
+
+- Si l'exercice donne le masque, il n'y a rien à faire.
+- Si l'exercice donne /n, on écrit le masque avec n bits à 1 (Définition 6). Exemples : /24 donne 255.255.255.0 ; /27 donne 255.255.255.224 ; /20 donne 255.255.240.0.
+
+On écrit ensuite un tableau avec **l'adresse de l'appareil** (celle donnée dans l'exercice) sur une ligne, et **le masque** juste en dessous, octet sous octet. Par exemple, pour 192.168.100.35/20 :
+
+| | 1er octet | 2e octet | 3e octet | 4e octet |
+|---|---|---|---|---|
+| adresse de l'appareil | 192 | 168 | 100 | 35 |
+| masque | 255 | 255 | 240 | 0 |
+
+Chaque colonne se traite séparément : on regarde la valeur du masque dans cette colonne pour savoir quoi faire de l'octet de l'adresse.
 
 #### Adresse du réseau
 
-On garde la partie réseau et on met tous les bits hôte à **0**. Concrètement :
-- les octets entièrement réseau sont recopiés tels quels ;
-- dans l'octet coupé, on garde les bits réseau et on remplace les bits hôte par des 0 ;
-- les octets entièrement hôte deviennent 0.
+Pour chaque colonne du tableau :
+1. si le masque vaut **255** (que des 1) : on **recopie** l'octet de l'adresse ;
+2. si le masque vaut **0** (que des 0) : on écrit **0** ;
+3. si le masque a une **autre valeur** : on écrit les deux octets en binaire, on fait le ET logique (voir 1.9) colonne par colonne, puis on reconvertit le résultat en décimal.
 
-*Ce que fait l'ordinateur :* il calcule **adresse ET masque** (voir 1.9). Le masque a des 1 en face de la partie réseau, donc ces bits sont gardés. Il a des 0 en face de la partie hôte, donc ces bits deviennent 0. C'est exactement « mettre les bits hôte à 0 ». Les deux façons de faire donnent le même résultat.
+Exemple avec 192.168.100.35/20 : on ajoute une ligne au tableau.
+
+| | 1er octet | 2e octet | 3e octet | 4e octet |
+|---|---|---|---|---|
+| adresse de l'appareil | 192 | 168 | 100 | 35 |
+| masque | 255 | 255 | 240 | 0 |
+| adresse du réseau | 192 | 168 | 96 | 0 |
+
+- 1er et 2e octets : le masque vaut 255, on recopie 192 et 168 (cas 1).
+- 4e octet : le masque vaut 0, on écrit 0 (cas 2).
+- 3e octet : le masque vaut 240, on passe en binaire (cas 3) :
+
+| | binaire |
+|---|---|
+| 100 | 0110 0100 |
+| 240 | 1111 0000 |
+| 100 ET 240 | 0110 0000 = 64 + 32 = 96 |
+
+→ L'adresse du réseau est **192.168.96.0**.
 
 #### Adresse de diffusion
 
-On garde la partie réseau et on met tous les bits hôte à **1**. Concrètement :
-- les octets entièrement réseau sont recopiés tels quels ;
-- dans l'octet coupé, on garde les bits réseau et on remplace les bits hôte par des 1 ;
-- les octets entièrement hôte deviennent 255 (1111 1111).
+On garde la partie réseau et on met tous les bits hôte à **1**. Dans le tableau :
+1. si le masque vaut **255** : on **recopie** l'octet de l'adresse ;
+2. si le masque vaut **0** : on écrit **255** ;
+3. sinon : on écrit l'octet de l'adresse en binaire, on garde les bits réseau et on remplace les bits hôte par des 1.
+
+Exemple avec 192.168.100.35/20 : on ajoute une ligne au tableau.
+
+| | 1er octet | 2e octet | 3e octet | 4e octet |
+|---|---|---|---|---|
+| adresse de l'appareil | 192 | 168 | 100 | 35 |
+| masque | 255 | 255 | 240 | 0 |
+| adresse de diffusion | 192 | 168 | 111 | 255 |
+
+- 1er et 2e octets : on recopie 192 et 168 (cas 1).
+- 4e octet : le masque vaut 0, on écrit 255 (cas 2).
+- 3e octet : le masque vaut 240, on passe en binaire (cas 3) :
+
+Le masque 240 = 1111 0000 indique que les 4 premiers bits de l'octet sont des bits réseau, et les 4 derniers des bits hôte.
+
+| | bits réseau | bits hôte |
+|---|---|---|
+| 100 en binaire | 0110 | 0100 |
+| on garde / on remplace par des 1 | 0110 | 1111 |
+
+0110 1111 = 64 + 32 + 8 + 4 + 2 + 1 = **111**.
+
+→ L'adresse de diffusion est **192.168.111.255**.
 
 #### Nombre d'appareils
 
-Avec h bits hôte, on peut écrire $2^h$ numéros différents (voir 1.8). On retire les 2 adresses réservées, celle du réseau et celle de diffusion. Il reste $2^h - 2$ appareils. **Pas besoin de binaire** pour cette question : il suffit de connaître h = 32 − n.
+1. **Calculer h** = 32 − n. Si on a seulement le masque, n est le nombre de ses bits à 1.
+2. **Calculer $2^h$**, le nombre d'adresses du réseau (tableau du 1.8).
+3. **Retirer 2** (adresse du réseau et adresse de diffusion).
 
-#### Application à 192.168.1.35/24
-
-C'est l'adresse vue en 3.2, où la partie hôte est le 4e octet :
-1. Adresse du réseau : le 4e octet (partie hôte) devient 0 → **192.168.1.0**.
-2. Adresse de diffusion : le 4e octet devient 255 → **192.168.1.255**.
-3. Nombre d'appareils : h = 8, donc $2^8 - 2 = 256 - 2$ = **254**.
+Exemple avec 192.168.100.35/20 : h = 32 − 20 = 12, donc $2^{12} - 2 = 4096 - 2$ = **4094** appareils.
 
 ### 3.4 Exemples corrigés
 
 #### Exemple 1 : 10.1.37.200/27
 
-**La situation.** Un ordinateur a l'adresse **10.1.37.200/27**. On veut répondre aux trois questions.
+**La situation.** Un ordinateur a l'adresse **10.1.37.200/27**. On cherche l'adresse du réseau, l'adresse de diffusion et le nombre maximal d'appareils.
 
-**Avant tout : où est la coupure ?** (voir 3.2)
-- 27 est entre 24 et 32, donc l'octet coupé est le **4e**. Il a 27 − 24 = 3 bits réseau et 5 bits hôte (h = 32 − 27 = 5).
-- Les 3 premiers octets, **10.1.37**, sont entièrement dans la partie réseau.
-- On écrit l'octet coupé en binaire (méthode du 1.6) : 200 = 1100 1000, soit **110 | 01000** avec la coupure.
+**Étape commune : écrire le masque.** /27 donne 27 bits à 1 : trois octets entiers à 1 (24 bits), puis 3 bits à 1 dans le 4e octet, soit 1110 0000 = 224. Le masque est **255.255.255.224**.
 
-![Adresse de l'appareil, adresse du réseau et adresse de diffusion pour 10.1.37.200/27](images/reseau_et_diffusion.png)
+**Adresse du réseau.**
 
-La figure résume tout l'exemple : les 3 premiers octets sont recopiés, et seuls les 5 bits hôte changent. Le détail de chaque question suit.
+| | 1er octet | 2e octet | 3e octet | 4e octet |
+|---|---|---|---|---|
+| adresse | 10 | 1 | 37 | 200 |
+| masque | 255 | 255 | 255 | 224 |
+| adresse du réseau | 10 | 1 | 37 | ? |
 
-**Question 1 : adresse du réseau** (bits hôte à 0).
-- 10.1.37 est recopié.
-- Le 4e octet devient 110 | 00000 = 128 + 64 = 192.
+- En face de 255 : on recopie 10, 1 et 37.
+- En face de 224, on fait le ET en binaire :
 
-→ **10.1.37.192**
+| | binaire |
+|---|---|
+| 200 | 1100 1000 |
+| 224 | 1110 0000 |
+| 200 ET 224 | 1100 0000 = 128 + 64 = 192 |
 
-**Question 2 : adresse de diffusion** (bits hôte à 1).
-- 10.1.37 est recopié.
-- Le 4e octet devient 110 | 11111 = 128 + 64 + 16 + 8 + 4 + 2 + 1 = 223.
+→ L'adresse du réseau est **10.1.37.192**.
 
-→ **10.1.37.223**
+**Adresse de diffusion.**
+- En face de 255 : on recopie 10, 1 et 37.
+- En face de 224 = 1110 0000 : on recopie les 3 premiers bits de 200 (110), et on met des 1 sur les 5 derniers. On obtient 1101 1111 = 128 + 64 + 16 + 8 + 4 + 2 + 1 = 223.
 
-**Question 3 : nombre d'appareils** ($2^h - 2$).
-- h = 5, donc $2^5 - 2 = 32 - 2$.
+→ L'adresse de diffusion est **10.1.37.223**.
 
-→ **30 appareils**. Les adresses vont de 10.1.37.192 à 10.1.37.223 ; les appareils peuvent utiliser celles de .193 à .222.
+**Nombre d'appareils.** h = 32 − 27 = 5, donc $2^5 - 2 = 32 - 2$ = **30 appareils**. Les adresses du réseau vont de 10.1.37.192 à 10.1.37.223, et les appareils peuvent utiliser celles de .193 à .222.
 
 #### Exemple 2 : 172.20.150.9, masque 255.255.240.0
 
-**La situation.** Sur un ordinateur, la commande `ipconfig` affiche l'adresse **172.20.150.9** et le masque **255.255.240.0**. Comme on part d'un masque, il y a une question de plus au début.
+**La situation.** Sur un ordinateur, la commande `ipconfig` affiche l'adresse **172.20.150.9** et le masque **255.255.240.0**. On cherche les trois mêmes choses.
 
-**Question 0 : quel est le /n ?** (du masque à /n, voir 3.1)
-- On compte les 1 du masque : 255 → 8, 255 → 8, 240 = 1111 0000 → 4, 0 → 0.
-- n = 8 + 8 + 4 = 20.
+**Étape commune : écrire le masque.** Il est donné, il n'y a rien à faire.
 
-→ L'adresse s'écrit **172.20.150.9/20**.
+**Adresse du réseau.**
 
-**Avant tout : où est la coupure ?** (voir 3.2)
-- 20 est entre 16 et 24, donc l'octet coupé est le **3e**. Il a 20 − 16 = 4 bits réseau et 4 bits hôte (h = 32 − 20 = 12 au total).
-- Les 2 premiers octets, **172.20**, sont entièrement dans la partie réseau. Le 4e octet est entièrement dans la partie hôte.
-- On écrit l'octet coupé en binaire : 150 = 1001 0110, soit **1001 | 0110** avec la coupure.
+| | 1er octet | 2e octet | 3e octet | 4e octet |
+|---|---|---|---|---|
+| adresse | 172 | 20 | 150 | 9 |
+| masque | 255 | 255 | 240 | 0 |
+| adresse du réseau | 172 | 20 | ? | 0 |
 
-**Question 1 : adresse du réseau** (bits hôte à 0).
-- 172.20 est recopié.
-- Le 3e octet devient 1001 | 0000 = 128 + 16 = 144.
-- Le 4e octet, entièrement hôte, devient 0.
+- En face de 255 : on recopie 172 et 20.
+- En face de 0 : on écrit 0.
+- En face de 240, on fait le ET en binaire :
 
-→ **172.20.144.0**
+| | binaire |
+|---|---|
+| 150 | 1001 0110 |
+| 240 | 1111 0000 |
+| 150 ET 240 | 1001 0000 = 128 + 16 = 144 |
 
-*Vérification avec le ET logique, comme le fait l'ordinateur.* On met chaque octet de l'adresse en face de l'octet du masque :
+→ L'adresse du réseau est **172.20.144.0**.
 
-![Adresse ET masque pour 172.20.150.9/20](images/masque_et_logique.png)
+**Adresse de diffusion.**
+- En face de 255 : on recopie 172 et 20.
+- En face de 0 : on écrit 255.
+- En face de 240 = 1111 0000 : on recopie les 4 premiers bits de 150 (1001), et on met des 1 sur les 4 derniers. On obtient 1001 1111 = 128 + 16 + 8 + 4 + 2 + 1 = 159.
 
-- Là où le masque vaut 255 (que des 1), l'octet de l'adresse ne change pas : 172 et 20.
-- Là où le masque vaut 0 (que des 0), l'octet devient 0.
-- Le seul vrai calcul est celui de l'octet coupé, 150 ET 240 : on fait le ET colonne par colonne. 1001 0110 ET 1111 0000 = 1001 0000 = 144.
+→ L'adresse de diffusion est **172.20.159.255**.
 
-On retrouve bien 172.20.144.0.
-
-**Question 2 : adresse de diffusion** (bits hôte à 1).
-- 172.20 est recopié.
-- Le 3e octet devient 1001 | 1111 = 128 + 16 + 8 + 4 + 2 + 1 = 159.
-- Le 4e octet, entièrement hôte, devient 255.
-
-→ **172.20.159.255**
-
-**Question 3 : nombre d'appareils** ($2^h - 2$).
-- h = 12, donc $2^{12} - 2 = 4096 - 2$.
-
-→ **4094 appareils**.
+**Nombre d'appareils.** On compte les bits à 1 du masque : 8 + 8 + 4 (240 = 1111 0000) + 0 = 20, donc n = 20. Ensuite h = 32 − 20 = 12, donc $2^{12} - 2 = 4096 - 2$ = **4094 appareils**.
 
 ```python
 # Vérification avec Python : & fait le ET logique bit à bit
-print(150 & 240)    # exemple 2 : octet coupé de l'adresse du réseau
-print(200 & 224)    # exemple 1 : le masque de /27 est 255.255.255.224
+print(200 & 224)    # exemple 1 : 4e octet de l'adresse du réseau
+print(150 & 240)    # exemple 2 : 3e octet de l'adresse du réseau
 ```
 
 Ce que Python affiche :
 
 ```text
-144
 192
+144
 ```
 
 > **📌 À retenir**
 > - Adresse IPv4 = 32 bits = partie réseau (commune au réseau) + partie hôte (propre à chaque appareil).
 > - /n = nombre de bits réseau = nombre de 1 du masque. Partie hôte : h = 32 − n bits.
-> - Pour trouver l'octet coupé, on situe n entre 8, 16, 24 et 32. Seul cet octet s'écrit en binaire.
-> - Adresse du réseau : bits hôte à 0 (= adresse ET masque).
-> - Adresse de diffusion : bits hôte à 1.
+> - Pour calculer, on pose l'adresse au-dessus du masque, octet par octet.
+> - Adresse du réseau = adresse ET masque : en face de 255 on recopie, en face de 0 on met 0, sinon ET en binaire.
+> - Adresse de diffusion : en face de 255 on recopie, en face de 0 on met 255, sinon bits hôte à 1.
 > - Nombre d'appareils : $2^h - 2$.
 
 ---
@@ -556,73 +609,163 @@ Résultat : tous les appareils de la maison sortent sur Internet avec **la même
 ---
 ## 5. Le routage
 
-Les données circulent en **paquets**. Chaque paquet contient l'adresse IP de l'émetteur et celle du destinataire.
-Quand un routeur reçoit un paquet, il consulte sa **table de routage** pour savoir à qui le transmettre. Chaque ligne indique :
-- la **destination** : un réseau, écrit avec `/n` ;
-- la **passerelle** : l'adresse du **prochain routeur** à qui donner le paquet, ou « direct » si la destination est dans un réseau relié au routeur ;
-- l'**interface** : par quelle sortie du routeur envoyer le paquet.
+Les données circulent en **paquets**. Chaque paquet contient l'adresse IP de l'émetteur et celle du destinataire. Un **routeur** est un appareil branché sur plusieurs réseaux. Quand il reçoit un paquet, il doit décider à qui le transmettre. Pour cela, il consulte sa **table de routage**.
+
+### La table de routage
+
+**Un routeur a une adresse dans chaque réseau.** Sur la figure, le routeur R est branché sur trois réseaux. Il a donc trois adresses, une dans chacun : 10.0.1.1, 10.0.2.1 et 10.0.3.1. Chacune de ces « sorties » du routeur s'appelle une **interface**.
+
+![Le routeur R, ses trois interfaces et ses deux routeurs voisins](images/routeur_et_table.png)
+
+Voici la table de routage de R :
+
+| Destination | Passerelle | Interface |
+|---|---|---|
+| 10.0.1.0/24 | direct | 10.0.1.1 |
+| 10.0.2.0/24 | direct | 10.0.2.1 |
+| 10.0.3.0/24 | direct | 10.0.3.1 |
+| 20.0.0.0/8 | 10.0.2.2 | 10.0.2.1 |
+| 20.30.0.0/16 | 10.0.3.2 | 10.0.3.1 |
+| 0.0.0.0/0 | 10.0.3.2 | 10.0.3.1 |
+
+Chaque ligne se lit ainsi : « pour envoyer un paquet vers **destination**, on le donne à **passerelle**, en sortant par **interface** ».
+- **Destination** : un réseau, écrit avec /n.
+- **Passerelle** : l'adresse du **routeur voisin** à qui on donne le paquet. Ce n'est pas la destination finale : le voisin, à son tour, consultera sa propre table.
+- **direct** : la destination est un réseau branché sur le routeur lui-même. Il n'y a pas de voisin à qui passer le paquet : le routeur le remet directement à l'appareil destinataire.
+- **Interface** : l'adresse du routeur dans le réseau par lequel le paquet sort.
+
+Exemple : la 4e ligne se lit « pour aller vers 20.0.0.0/8, on donne le paquet à 10.0.2.2 (c'est R2), en sortant par 10.0.2.1 ».
+
+**Retrouver le réseau à partir de la table.** On peut faire le chemin inverse et dessiner le réseau autour du routeur :
+1. chaque ligne « direct » donne un réseau branché sur le routeur, avec l'adresse du routeur dans ce réseau (l'interface) ;
+2. chaque passerelle est un routeur voisin. Il se trouve dans le même réseau que l'interface de sa ligne : 10.0.2.2 est dans le réseau 10.0.2.0/24, comme 10.0.2.1 ;
+3. les autres destinations sont des réseaux plus loin, auxquels on accède par ce voisin.
 
 ### Comment le routeur choisit
-1. Il garde les lignes dont la destination **contient** l'adresse du paquet, c'est-à-dire les lignes qui ont les mêmes n premiers bits.
-2. S'il y en a plusieurs, il prend celle qui a le **préfixe le plus long** (le n le plus grand), car c'est la plus précise.
-3. La ligne **`0.0.0.0/0`** contient toutes les adresses : c'est la **route par défaut**. Elle ne sert que si aucune autre ligne ne convient.
+
+Quand un paquet arrive, le routeur doit toujours le transmettre. La seule question est : **à qui ?** Pour répondre, il regarde l'adresse de destination du paquet, puis il cherche dans sa table de routage la bonne ligne. Il procède en trois étapes.
+
+**Étape 1 : repérer dans la table les lignes qui conviennent.** Le routeur lit sa table de routage ligne par ligne. Pour chaque ligne, il se demande : « l'adresse du paquet fait-elle partie du réseau de cette ligne ? » On l'a vu en partie 3 : une adresse fait partie d'un réseau si elle a **la même partie réseau**. Et le /n dit quelle est la partie réseau :
+- /8 : la partie réseau est le 1er octet ;
+- /16 : la partie réseau est formée des 2 premiers octets ;
+- /24 : la partie réseau est formée des 3 premiers octets ;
+- /32 : la partie réseau est l'adresse entière ;
+- /0 : il n'y a pas de partie réseau, donc toutes les adresses en font partie.
+
+Exemple : un paquet pour **20.30.7.1** et la ligne **20.30.0.0/16**. Avec /16, la partie réseau est formée des 2 premiers octets. Pour la ligne, c'est 20.30. Pour le paquet, c'est aussi 20.30. C'est la même : le paquet fait partie de ce réseau, donc la ligne **convient**. Pour un paquet vers 20.31.7.1, la partie réseau serait 20.31 : ce n'est pas la même, donc la ligne **ne convient pas**. Le routeur ne s'en sert pas pour ce paquet.
+
+**Étape 2 : s'il y a plusieurs lignes qui conviennent, prendre celle qui a le n le plus grand.** C'est la ligne la plus précise (on dit le **préfixe le plus long**).
+
+**Étape 3 : envoyer le paquet.** Le routeur donne le paquet à la passerelle de la ligne choisie, en sortant par son interface. Si la passerelle est « direct », il le remet lui-même à l'appareil destinataire.
+
+**La route par défaut.** La ligne 0.0.0.0/0 convient à toutes les adresses, mais avec le plus petit n possible. Elle n'est donc choisie que si aucune autre ligne ne convient. Grâce à elle, le routeur trouve toujours une ligne pour envoyer le paquet.
 
 ### Exemple corrigé
-| Destination | Passerelle |
-|---|---|
-| 192.168.5.0/24 | direct |
-| 20.0.0.0/8 | 192.168.5.1 |
-| 20.30.0.0/16 | 192.168.5.2 |
-| 0.0.0.0/0 | 192.168.5.254 |
 
-- **20.30.4.4** : 20.0.0.0/8 (premier octet 20) et 20.30.0.0/16 (premiers octets 20.30) conviennent tous les deux. On prend /16, le plus long, donc la passerelle est **192.168.5.2**.
-- **20.31.4.4** : 20.30.0.0/16 ne convient pas (31 ≠ 30). Il reste 20.0.0.0/8, donc la passerelle est **192.168.5.1**.
-- **192.168.5.77** : le réseau est relié au routeur, donc l'envoi est **direct**.
-- **8.8.8.8** : aucune ligne ne convient, sauf la route par défaut. La passerelle est **192.168.5.254**.
+Avec la table de R ci-dessus :
+
+**Paquet pour 20.30.7.1**
+- 20.0.0.0/8 : on compare le 1er octet, 20 = 20 → correspond.
+- 20.30.0.0/16 : on compare 20.30 avec 20.30 → correspond.
+- 0.0.0.0/0 → correspond toujours.
+- Les lignes 10.0.x.0/24 ne correspondent pas (20 ≠ 10).
+
+Le n le plus grand est 16 : la passerelle est **10.0.3.2** (R3).
+
+**Paquet pour 20.31.7.1**
+- 20.0.0.0/8 : 20 = 20 → correspond.
+- 20.30.0.0/16 : 20.31 ≠ 20.30 → ne correspond pas.
+
+Il reste /8 et /0. Le n le plus grand est 8 : la passerelle est **10.0.2.2** (R2).
+
+**Paquet pour 10.0.1.40**
+- 10.0.1.0/24 : on compare 10.0.1 avec 10.0.1 → correspond.
+
+La passerelle est **direct** : R remet le paquet lui-même à l'ordinateur 10.0.1.40, dans son réseau local.
+
+**Paquet pour 8.8.8.8**
+- Aucune ligne ne commence par 8, sauf 0.0.0.0/0 qui correspond toujours.
+
+C'est la route par défaut : la passerelle est **10.0.3.2** (R3), qui mène vers Internet.
+
+### La table de routage d'un ordinateur
+
+Un ordinateur a lui aussi une table de routage, beaucoup plus courte. Voici celle d'un ordinateur d'adresse 192.168.0.12, branché sur une box d'adresse 192.168.0.1 :
+
+| Destination | Passerelle | Interface |
+|---|---|---|
+| 192.168.0.12/32 | 127.0.0.1 | 127.0.0.1 |
+| 127.0.0.0/8 | 127.0.0.1 | 127.0.0.1 |
+| 0.0.0.0/0 | 192.168.0.1 | 192.168.0.12 |
+
+- **1re ligne** : /32 veut dire que les 32 bits sont fixés, donc cette « destination » est **une seule adresse** : celle de l'ordinateur lui-même. Un paquet que l'ordinateur s'envoie à lui-même passe par la boucle locale 127.0.0.1 (voir partie 4) : il ne sort pas de la machine.
+- **2e ligne** : toutes les adresses qui commencent par 127 désignent la boucle locale.
+- **3e ligne** : tout le reste (route par défaut) est donné à la **box**, qui est la passerelle de l'ordinateur. L'interface est l'adresse de l'ordinateur lui-même, 192.168.0.12, puisque c'est par là qu'il sort.
+
+On lit donc dans cette table l'adresse de l'ordinateur (l'interface de la dernière ligne, ou la destination en /32) et l'adresse de la box (la passerelle par défaut).
 
 Les tables peuvent être remplies **à la main** (routage statique) ou **automatiquement** par un protocole de routage (routage dynamique) : c'est le rôle de RIP et d'OSPF.
 
 > **📌 À retenir**
-> - Passerelle = le voisin suivant, pas la destination finale.
-> - Plusieurs lignes conviennent → on prend le préfixe le plus long.
-> - 0.0.0.0/0 = route par défaut (en dernier recours).
+> - Une ligne de table de routage : « pour aller vers destination, donner le paquet à passerelle, en sortant par interface ».
+> - Interface = adresse du routeur lui-même dans un réseau. Passerelle = adresse du routeur voisin, dans ce même réseau. « direct » = le réseau est branché sur le routeur.
+> - Pour choisir : garder les lignes qui correspondent (/8 → 1 octet, /16 → 2, /24 → 3, /32 → 4), puis prendre le n le plus grand.
+> - 0.0.0.0/0 = route par défaut, choisie seulement si rien d'autre ne correspond.
+> - /32 = une seule adresse.
 
 ---
 ## 6. Le protocole RIP
 
 ### Le principe
-- La **métrique** est le **nombre de sauts**, c'est-à-dire le nombre de routeurs à traverser.
-- Aucun routeur ne connaît tout le réseau. Chaque routeur envoie sa table **à ses voisins** toutes les 30 secondes, et l'information se propage de proche en proche.
-- Au départ, un routeur ne connaît que ses réseaux directement reliés.
 
-⚠️ **Liberté prise** : le cours de la prof ne précise pas la métrique d'un réseau directement relié. Ici, on compte **0** pour un réseau directement relié, et +1 par routeur traversé. Si la prof compte 1, il faut ajouter 1 partout.
+**Le besoin.** Dans la partie 5, la table de routage était donnée. Mais qui écrit les lignes des réseaux lointains, comme « pour aller vers 20.0.0.0/8, passer par R2 » ? Le routeur ne peut pas le deviner : ce réseau n'est pas branché sur lui. Dans un grand réseau, les écrire à la main serait trop long, et il faudrait tout corriger à chaque panne. On laisse donc les routeurs **remplir leurs tables eux-mêmes**, en se parlant entre eux. Les règles de cette discussion s'appellent un **protocole de routage**. RIP en est un.
+
+**Comment les routeurs se parlent.**
+- Au départ, un routeur ne connaît que les réseaux branchés sur lui (ses lignes « direct »).
+- Toutes les 30 secondes, chaque routeur envoie sa table **à ses voisins**.
+- Quand un routeur reçoit la table d'un voisin, il apprend de nouvelles destinations : « par ce voisin, je peux atteindre tel réseau ». Il les ajoute à sa table.
+- De voisin en voisin, l'information se propage, et au bout d'un moment chaque routeur connaît tous les réseaux. Pourtant, aucun routeur ne voit le réseau en entier : il sait seulement à quel voisin passer le paquet.
+
+**Choisir entre plusieurs chemins : la métrique.** Souvent, on peut atteindre un réseau par plusieurs chemins. Il faut donc un moyen de les comparer. Pour cela, on donne à chaque chemin un nombre qui mesure sa « longueur » : c'est la **métrique**. On choisit le chemin dont la métrique est la plus petite. Avec RIP, la métrique est le **nombre de sauts**, c'est-à-dire le **nombre de routeurs** que le paquet traverse pour atteindre le réseau, en comptant le routeur de départ. Pour un réseau branché directement sur le routeur, la métrique vaut donc **1**. RIP choisit le chemin qui traverse **le moins de routeurs**.
+
+Dans une table RIP, la métrique remplace la colonne Interface : chaque ligne indique la destination, la passerelle et la métrique.
+
+⚠️ **Attention à la convention** : le cours du prof ne précise pas la métrique d'un réseau directement relié. Ce cours utilise **1**, comme le vrai protocole RIP. Certains cours et sujets comptent **0**. La convention est généralement indiquée dans l'énoncé : il faut la vérifier avant de remplir une table. Avec 0, toutes les métriques sont simplement diminuées de 1.
 
 ### Les règles de mise à jour
 Quand un routeur reçoit la table d'un voisin, pour chaque destination annoncée :
 1. destination **inconnue** → on l'ajoute, avec la métrique du voisin **+ 1** et ce voisin comme passerelle ;
 2. route **strictement plus courte** (métrique du voisin + 1 < métrique actuelle) → on remplace ;
-3. l'annonce vient de **la passerelle actuelle** → on met à jour, **même si c'est moins bien** ;
+3. l'annonce vient du routeur qui est **déjà la passerelle vers cette destination** → on actualise la métrique, **même si elle augmente**. *Note : la métrique a pu augmenter à cause d'une panne, par exemple, qui oblige ce voisin à prendre un chemin plus long* ;
 4. métrique **16** = destination **inaccessible**. RIP ne gère donc pas les routes de plus de 15 sauts.
 
-### Exemple corrigé
-Quatre routeurs, chacun relié à son réseau local (A relié à LA, etc.) :
+### Remplir une table de routage RIP
 
-```
-LA — A ——— B — LB
-     |     |
-LD — D ——— C — LC
-```
+**Le besoin.** Une fois que les routeurs se sont échangé leurs tables assez longtemps, chaque table est **stabilisée** : elle contient, pour chaque réseau, le chemin avec le moins de sauts. Pour la remplir à la main, on n'a pas besoin de refaire tous les échanges : il suffit de compter les sauts sur le schéma.
 
-Table de A une fois stabilisée :
+On prend ce réseau de 5 routeurs. Les réseaux locaux LA, LC et LE sont branchés sur A, C et E.
+
+![Un réseau de 5 routeurs](images/rip_reseau.png)
+
+**Table de A, une fois stabilisée :**
 
 | Dest. | Passerelle | Métrique |
 |---|---|---|
-| LA | direct | 0 |
-| LB | B | 1 |
-| LD | D | 1 |
-| LC | B (ou D) | 2 |
+| LA | direct | 1 |
+| LC | B | 3 |
+| LE | D | 3 |
 
-Pour LC, les deux chemins A → B → C et A → D → C font 2 sauts. Avec la règle 2, A garde **la première route reçue**, car l'autre n'est pas strictement plus courte.
+- **LA** est branché sur A : passerelle « direct », métrique 1.
+- **LC** : le chemin le plus court est A → B → C. Il traverse 3 routeurs, donc la métrique vaut 3. Le premier routeur après A est B : c'est la passerelle.
+- **LE** : le chemin le plus court est A → D → E. Il traverse 3 routeurs, donc la métrique vaut 3, avec la passerelle D.
+
+Si deux chemins traversent autant de routeurs, les deux réponses sont justes : le routeur garde celui dont il a entendu parler en premier.
+
+**Si une liaison est coupée.** Exemple : la liaison B–C est coupée.
+
+![Liaison B–C coupée](images/rip_coupure.png)
+
+Pour LC, le chemin le plus court devient A → D → E → C, qui traverse 4 routeurs. La ligne LC de A devient « LC | D | 4 ». Les lignes LA et LE ne changent pas, car leurs chemins n'utilisaient pas la liaison B–C.
 
 ### Le comptage à l'infini
 Si un réseau tombe en panne, deux routeurs peuvent croire chacun que **l'autre** sait encore y aller. À chaque échange, la métrique augmente de 1 (3, 4, 5…) jusqu'à 16. Comme les échanges ont lieu toutes les 30 secondes, cela peut prendre plusieurs minutes. C'est pour cela que 16 sert d'« infini ».
@@ -637,7 +780,7 @@ Si un réseau tombe en panne, deux routeurs peuvent croire chacun que **l'autre*
 > - RIP : métrique = nombre de sauts, on choisit le **moins de sauts**.
 > - Les tables se propagent de voisin en voisin. Personne ne voit tout le réseau.
 > - Les 4 règles de mise à jour, et 16 = inaccessible.
-> - Méthode à la main : partir du routeur de la destination, écrire 1 sur ses voisins, 2 sur les voisins de ses voisins, etc. Le nombre écrit sur un routeur est son nombre de sauts jusqu'à la destination.
+> - Convention : ici, un réseau directement relié a la métrique 1. Vérifier celle de l'énoncé.
 
 ---
 ## 7. Le protocole OSPF
@@ -707,7 +850,7 @@ Pour un très grand réseau, on le découpe en **zones** (*areas*), reliées à 
 ---
 ## 8. Le modèle en couches et le client/serveur
 
-Cette partie est surtout un rappel de Première. Il n'y a pas d'exercice dessus dans le cours de la prof.
+Cette partie est surtout un rappel de Première. Il n'y a pas d'exercice dessus dans le cours du prof.
 
 ### Le modèle TCP/IP
 Pour envoyer des données, on passe par 4 couches. Chaque couche ajoute ses informations, autour de celles de la couche du dessus (c'est l'**encapsulation**) :
@@ -736,7 +879,7 @@ Le **modèle OSI** détaille la même chose en 7 couches. C'est un modèle théo
 - Le **serveur** attend les requêtes et renvoie une **réponse**.
 - Un même ordinateur peut faire tourner plusieurs serveurs : chacun écoute sur un **port** différent (80 pour HTTP, 443 pour HTTPS…).
 
-Le fichier `webserver.py` de la prof est un mini serveur web en Python :
+Le fichier `webserver.py` du prof est un mini serveur web en Python :
 1. il écoute sur l'adresse **127.0.0.1** (la boucle locale) et le **port 8080** ;
 2. on le lance avec `python webserver.py`, puis on ouvre http://127.0.0.1:8080 dans un navigateur ;
 3. le serveur affiche la **requête HTTP** envoyée par le navigateur, qui commence par `GET / HTTP/1.1` ;
